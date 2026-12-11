@@ -1,0 +1,263 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isAllowedPrinciple(p) {
+      return p in [
+        'Squash & Stretch',
+        'Anticipation',
+        'Follow Through',
+        'Arcs',
+        'Slow In/Out',
+        'Staging',
+        'Exaggeration',
+        'Solid Drawing',
+        'Appeal'
+      ];
+    }
+
+    function isAllowedBeatType(t) {
+      return t in ['key', 'extreme', 'breakdown', 'hold'];
+    }
+
+    function isAllowedViewAngle(v) {
+      return v in ['3_4', 'front', 'side', 'back'];
+    }
+
+    function isAllowedAspectRatio(a) {
+      return a in ['16:9', '1:1', '9:16', '2.39:1'];
+    }
+
+    function isValidProject(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.description is string && data.description.size() <= 500 &&
+             data.fps is int && data.fps in [12, 24, 30] &&
+             data.totalFrames is int && data.totalFrames >= 12 && data.totalFrames <= 300 &&
+             data.aspectRatio is string && isAllowedAspectRatio(data.aspectRatio);
+    }
+
+    function isValidCharacter(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.projectId is string && isValidId(data.projectId) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.role is string && data.role.size() <= 40 &&
+             data.notes is string && data.notes.size() <= 500 &&
+             data.localImagePath is string && data.localImagePath.size() <= 300 &&
+             data.thumbnailBase64 is string && data.thumbnailBase64.size() <= 150000 &&
+             data.paletteHexes is list && data.paletteHexes.size() <= 8 &&
+             (data.paletteHexes.size() == 0 || data.paletteHexes[0] is string);
+    }
+
+    function isValidScene(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.projectId is string && isValidId(data.projectId) &&
+             data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 500 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.description is string && data.description.size() <= 2000 &&
+             data.scriptText is string && data.scriptText.size() <= 5000 &&
+             data.cameraPreset is string && data.cameraPreset.size() <= 60 &&
+             data.lightingMood is string && data.lightingMood.size() <= 80 &&
+             data.durationFrames is int && data.durationFrames >= 4 && data.durationFrames <= 300 &&
+             data.aiPlanSummary is string && data.aiPlanSummary.size() <= 2000;
+    }
+
+    function isValidShot(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.projectId is string && isValidId(data.projectId) &&
+             data.sceneId is string && isValidId(data.sceneId) &&
+             data.shotNumber is int && data.shotNumber >= 1 && data.shotNumber <= 500 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.actionNote is string && data.actionNote.size() <= 500 &&
+             data.cameraMove is string && data.cameraMove.size() <= 60 &&
+             data.principle is string && isAllowedPrinciple(data.principle) &&
+             data.startFrame is int && data.startFrame >= 1 && data.startFrame <= 300 &&
+             data.durationFrames is int && data.durationFrames >= 1 && data.durationFrames <= 300 &&
+             data.characterName is string && data.characterName.size() <= 60;
+    }
+
+    function isValidKeyframe(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.projectId is string && isValidId(data.projectId) &&
+             data.frame is int && data.frame >= 1 && data.frame <= 300 &&
+             data.layerId is string && data.layerId in ['lyr_body', 'lyr_hair'] &&
+             data.beatType is string && isAllowedBeatType(data.beatType) &&
+             data.principle is string && isAllowedPrinciple(data.principle) &&
+             data.actionNote is string && data.actionNote.size() <= 120 &&
+             data.viewAngle is string && isAllowedViewAngle(data.viewAngle);
+    }
+
+    function projectExists(userId, projectId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/projects/$(projectId));
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll(['userId', 'name', 'description', 'fps', 'totalFrames', 'aspectRatio', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'description', 'fps', 'totalFrames', 'aspectRatio', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidProject(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       isValidProject(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'fps', 'totalFrames', 'aspectRatio', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(projectId);
+
+      match /characters/{characterId} {
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(characterId);
+        allow list: if isOwner(userId) && isValidId(projectId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(characterId) &&
+                         incoming().userId == userId &&
+                         incoming().projectId == projectId &&
+                         incoming().keys().hasAll(['userId', 'projectId', 'name', 'role', 'notes', 'localImagePath', 'thumbnailBase64', 'paletteHexes', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'projectId', 'name', 'role', 'notes', 'localImagePath', 'thumbnailBase64', 'paletteHexes', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidCharacter(incoming()) &&
+                         projectExists(userId, projectId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(characterId) &&
+                         isValidCharacter(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().projectId == existing().projectId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'notes', 'localImagePath', 'thumbnailBase64', 'paletteHexes', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(characterId);
+      }
+
+      match /scenes/{sceneId} {
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+        allow list: if isOwner(userId) && isValidId(projectId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(sceneId) &&
+                         incoming().userId == userId &&
+                         incoming().projectId == projectId &&
+                         incoming().keys().hasAll(['userId', 'projectId', 'orderIndex', 'title', 'description', 'scriptText', 'cameraPreset', 'lightingMood', 'durationFrames', 'aiPlanSummary', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'projectId', 'orderIndex', 'title', 'description', 'scriptText', 'cameraPreset', 'lightingMood', 'durationFrames', 'aiPlanSummary', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidScene(incoming()) &&
+                         projectExists(userId, projectId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(sceneId) &&
+                         isValidScene(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().projectId == existing().projectId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['orderIndex', 'title', 'description', 'scriptText', 'cameraPreset', 'lightingMood', 'durationFrames', 'aiPlanSummary', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+      }
+
+      match /shots/{shotId} {
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(shotId);
+        allow list: if isOwner(userId) && isValidId(projectId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(shotId) &&
+                         incoming().userId == userId &&
+                         incoming().projectId == projectId &&
+                         incoming().keys().hasAll(['userId', 'projectId', 'sceneId', 'shotNumber', 'title', 'actionNote', 'cameraMove', 'principle', 'startFrame', 'durationFrames', 'characterName', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'projectId', 'sceneId', 'shotNumber', 'title', 'actionNote', 'cameraMove', 'principle', 'startFrame', 'durationFrames', 'characterName', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidShot(incoming()) &&
+                         projectExists(userId, projectId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(shotId) &&
+                         isValidShot(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().projectId == existing().projectId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['sceneId', 'shotNumber', 'title', 'actionNote', 'cameraMove', 'principle', 'startFrame', 'durationFrames', 'characterName', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(shotId);
+      }
+
+      match /keyframes/{keyframeId} {
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(keyframeId);
+        allow list: if isOwner(userId) && isValidId(projectId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(keyframeId) &&
+                         incoming().userId == userId &&
+                         incoming().projectId == projectId &&
+                         incoming().keys().hasAll(['userId', 'projectId', 'frame', 'layerId', 'beatType', 'principle', 'actionNote', 'viewAngle', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'projectId', 'frame', 'layerId', 'beatType', 'principle', 'actionNote', 'viewAngle', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidKeyframe(incoming()) &&
+                         projectExists(userId, projectId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(keyframeId) &&
+                         isValidKeyframe(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().projectId == existing().projectId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['frame', 'layerId', 'beatType', 'principle', 'actionNote', 'viewAngle', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(keyframeId);
+      }
+    }
+  }
+}

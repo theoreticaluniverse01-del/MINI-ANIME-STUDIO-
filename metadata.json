@@ -1,0 +1,6 @@
+{
+  "name": "Mini Anime Studio AI",
+  "description": "Cinematic anime animation production studio with character sheets, scene & script editor, storyboard, dope sheet timeline, and Gemini AI scene planning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

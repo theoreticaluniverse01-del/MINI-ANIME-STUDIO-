@@ -1,0 +1,119 @@
+{
+  "entities": {
+    "StudioProject": {
+      "title": "StudioProject",
+      "description": "An anime animation production project containing scenes, characters, shots, and timeline keyframes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "name": { "type": "string", "description": "Project title (1-80 chars)" },
+        "description": { "type": "string", "description": "Logline or production overview" },
+        "fps": { "type": "integer", "description": "Frames per second (12, 24, or 30)" },
+        "totalFrames": { "type": "integer", "description": "Timeline frame count (12-300)" },
+        "aspectRatio": { "type": "string", "description": "Output canvas aspect ratio (16:9, 1:1, 9:16, 2.39:1)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "name", "description", "fps", "totalFrames", "aspectRatio", "createdAt", "updatedAt"]
+    },
+    "StudioCharacter": {
+      "title": "StudioCharacter",
+      "description": "A character entry with reference sheet preview, extracted color palette, and production notes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "notes": { "type": "string" },
+        "localImagePath": { "type": "string" },
+        "thumbnailBase64": { "type": "string" },
+        "paletteHexes": { "type": "array", "description": "Up to 8 extracted hex color swatches" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectId", "name", "role", "notes", "localImagePath", "thumbnailBase64", "paletteHexes", "createdAt", "updatedAt"]
+    },
+    "StudioScene": {
+      "title": "StudioScene",
+      "description": "A scene with description, script text with animation principle tags, camera/lighting setup, and Gemini plan summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "orderIndex": { "type": "integer" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "scriptText": { "type": "string" },
+        "cameraPreset": { "type": "string" },
+        "lightingMood": { "type": "string" },
+        "durationFrames": { "type": "integer" },
+        "aiPlanSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectId", "orderIndex", "title", "description", "scriptText", "cameraPreset", "lightingMood", "durationFrames", "aiPlanSummary", "createdAt", "updatedAt"]
+    },
+    "StoryboardShot": {
+      "title": "StoryboardShot",
+      "description": "An individual storyboard shot card linked to a scene and frame range.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "sceneId": { "type": "string" },
+        "shotNumber": { "type": "integer" },
+        "title": { "type": "string" },
+        "actionNote": { "type": "string" },
+        "cameraMove": { "type": "string" },
+        "principle": { "type": "string" },
+        "startFrame": { "type": "integer" },
+        "durationFrames": { "type": "integer" },
+        "characterName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectId", "sceneId", "shotNumber", "title", "actionNote", "cameraMove", "principle", "startFrame", "durationFrames", "characterName", "createdAt", "updatedAt"]
+    },
+    "TimelineKeyframe": {
+      "title": "TimelineKeyframe",
+      "description": "An X-Sheet / Dope Sheet keyframe beat controlling animation principle, pose offset, and view angle.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "frame": { "type": "integer" },
+        "layerId": { "type": "string" },
+        "beatType": { "type": "string", "enum": ["key", "extreme", "breakdown", "hold"] },
+        "principle": { "type": "string" },
+        "actionNote": { "type": "string" },
+        "viewAngle": { "type": "string", "enum": ["3_4", "front", "side", "back"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectId", "frame", "layerId", "beatType", "principle", "actionNote", "viewAngle", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/StudioProject" },
+      "description": "User-owned anime animation projects"
+    },
+    "/users/{userId}/projects/{projectId}/characters/{characterId}": {
+      "schema": { "$ref": "#/entities/StudioCharacter" },
+      "description": "Characters and reference sheet thumbnails belonging to a project"
+    },
+    "/users/{userId}/projects/{projectId}/scenes/{sceneId}": {
+      "schema": { "$ref": "#/entities/StudioScene" },
+      "description": "Scenes and script breakdowns belonging to a project"
+    },
+    "/users/{userId}/projects/{projectId}/shots/{shotId}": {
+      "schema": { "$ref": "#/entities/StoryboardShot" },
+      "description": "Storyboard shots linked to scenes in a project"
+    },
+    "/users/{userId}/projects/{projectId}/keyframes/{keyframeId}": {
+      "schema": { "$ref": "#/entities/TimelineKeyframe" },
+      "description": "Dope sheet / X-sheet timeline keyframes in a project"
+    }
+  }
+}

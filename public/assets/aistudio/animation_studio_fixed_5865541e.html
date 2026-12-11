@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Animation Studio — Works</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:system-ui,sans-serif;background:#0a0a0f;color:#eee;font-size:14px;line-height:1.5;overflow:hidden;touch-action:manipulation}
+button,input,select,textarea{font:inherit;color:#eee;background:#111;border:1px solid #222;border-radius:6px;padding:10px 12px}
+button{cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:600}button:active{transform:scale(0.97)}button:hover{border-color:#00e5a0;background:#00e5a022}
+button.primary{background:#00e5a0;color:#000;border-color:#00e5a0}button.primary:active{background:#00ffb3}
+input,select,textarea{width:100%}textarea{min-height:80px;resize:vertical}::placeholder{color:#888}::selection{background:#00e5a0;color:#000}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#222;border-radius:3px}
+.panel{background:#111;border:1px solid #222;border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.ph{padding:10px 12px;border-bottom:1px solid #222;font-size:11px;font-weight:700;text-transform:uppercase;color:#888;display:flex;justify-content:space-between;align-items:center}
+.pb{flex:1;overflow:auto;padding:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.col{display:flex;flex-direction:column}.f1{flex:1}.gap-4{gap:4px}.gap-8{gap:8px}
+.cell{height:100%;border-right:1px solid #222;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:monospace;position:relative;min-width:28px}
+.cell.key{background:#00e5a022;border-color:#00e5a0}.cell.bd{background:#b88cff1a;border-color:#b88cff}
+.cell.ex{background:#ffb8001a;border-color:#ffb800}.cell.hd{background:repeating-linear-gradient(45deg,transparent,transparent 4px,#222 4px,#222 8px);opacity:.4}
+.cell.act{outline:2px solid #00e5a0;z-index:1}
+.tag{font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;text-transform:uppercase}
+.tag-s{background:#ff6b6b22;color:#ff6b6b;border:1px solid #ff6b6b44}.tag-a{background:#6bff9a22;color:#6bff9a;border:1px solid #6bff9a44}
+.tag-f{background:#6ba3ff22;color:#6ba3ff;border:1px solid #6ba3ff44}.tag-r{background:#ffeb6b22;color:#ffeb6b;border:1px solid #ffeb6b44}
+.tag-t{background:#d46bff22;color:#d46bff;border:1px solid #d46bff44}
+.drop{border:2px dashed #222;border-radius:8px;padding:16px;text-align:center;color:#888;transition:.1s}.drop.on{border-color:#00e5a0;background:#00e5a022;color:#00e5a0}
+#cv{background:#000;touch-action:none;display:block;max-width:100%;height:auto}
+.toast{position:fixed;bottom:16px;right:16px;z-index:9999;padding:12px 16px;border-radius:8px;background:#111;border:1px solid #222;box-shadow:0 4px 24px #0008;animation:pop .2s}@keyframes pop{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.toast.i{border-left:4px solid #6ba3ff}.toast.s{border-left:4px solid #00e5a0}.toast.w{border-left:4px solid #ffb800}.toast.e{border-left:4px solid #ff4d6a}
+.split{display:flex;overflow:hidden}.split>*{min-height:0;min-width:0}
+@media(max-width:700px){.split.v{flex-direction:column}.split.h{flex-direction:row}}
+.badge{font-size:9px;padding:2px 6px;border-radius:999px;font-weight:700}.ok{background:#00e5a022;color:#00e5a0;border:1px solid #00e5a044}.warn{background:#ffb80022;color:#ffb800;border:1px solid #ffb80044}
+.inp-s{height:32px;font-size:12px;padding:0 8px}.chk{display:flex;align-items:center;gap:6px;font-size:11px;color:#888}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;font-size:11px;color:#888}.kv span:first-child{color:#eee;font-weight:600}
+.princ-btn{padding:6px 10px;border:1px solid #222;border-radius:6px;font-size:11px;background:#0a0a0f;color:#eee;width:100%;text-align:left}.princ-btn.active{border-color:#00e5a0;background:#00e5a022;color:#00e5a0}
+.cope-box{background:#0006;border:1px solid #222;border-radius:6px;padding:8px;font-family:monospace;font-size:11px;white-space:pre-wrap;max-height:120px;overflow:auto;color:#aaa}
+.tag-sta{background:#ff9f6b22;color:#ff9f6b;border:1px solid #ff9f6b44}.tag-exa{background:#6bf0ff22;color:#6bf0ff;border:1px solid #6bf0ff44}
+.tag-sol{background:#c0c0c022;color:#c0c0c0;border:1px solid #c0c0c044}.tag-app{background:#ff6bd422;color:#ff6bd4;border:1px solid #ff6bd444}
+.fld{display:flex;flex-direction:column;gap:2px}
+#ruler{position:relative;height:24px;background:#0006;border-bottom:1px solid #222}
+.lblcol{position:sticky;left:0;z-index:2;background:#111}
+@media(max-width:700px){.split.v>.panel.side{width:100%!important;max-width:100%!important;max-height:42vh;border-right:0!important}}
+</style>
+</head>
+<body>
+<div class="split v" style="height:100vh">
+  <div class="panel side" style="width:280px;max-width:65%;min-width:240px;border-right:1px solid #222">
+    <div class="ph"><span>🎬 Animation Studio</span><span class="badge ok">WORKING</span></div>
+    <div class="pb col gap-8">
+
+      <div class="col gap-4">
+        <div class="row gap-4"><span class="f1" style="font-size:11px;color:#888">Script</span><button class="primary" onclick="document.getElementById('inScript').click()" style="font-size:11px;padding:6px 8px">📄 Load .txt</button></div>
+        <textarea id="taScript" rows="5" placeholder="Paste script or load .txt file...&#10;Tags: [ANTIC] [SQUASH] [FOLLOW] [ARC] [TIMING] [EXAG] [STAGE] [SOLID] [APPEAL]&#10;Example: Hero enters, [ANTIC] deep crouch 6 frames, [JUMP] leaps over pit, [SQUASH] lands heavy 2 frames, [FOLLOW] hair drags 8 frames, settles."></textarea>
+        <input type="file" id="inScript" accept=".txt,.md" hidden onchange="loadScriptFile(this.files[0])">
+        <button class="primary" onclick="generateXSheet()" style="width:100%" id="btnGen">🎬 Generate X-Sheet</button>
+      </div>
+
+      <div class="col gap-4">
+        <div class="row gap-4"><span class="f1" style="font-size:11px;color:#888">Character Sheet (PNG/JPG)</span><button class="primary" onclick="document.getElementById('inChar').click()" style="font-size:11px;padding:6px 8px">🖼️ Load</button></div>
+        <div class="drop" id="charDrop" onclick="$('inChar').click()" ondrop="dropChar(event)" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')">
+          <div style="font-size:24px">🖼️</div><div id="charName">Click or Drop PNG/JPG</div><div style="font-size:10px;margin-top:4px">Extracts palette, builds generic rig</div>
+        </div>
+        <input type="file" id="inChar" accept="image/*" hidden onchange="loadCharFile(this.files[0])">
+        <div id="charInfo" style="font-size:11px;color:#888">No character — using default stick figure</div>
+        <div class="cope-box" id="visionRaw" style="display:none"></div>
+      </div>
+
+      <div class="col gap-4">
+        <label class="fld"><span style="font-size:10px;color:#888">Total Frames</span><input class="inp-s" type="number" id="totFrames" value="48" min="12" max="300" onchange="updateFrameCount()"></label>
+        <label class="fld"><span style="font-size:10px;color:#888">FPS</span><select class="inp-s" id="fpsSel" onchange="setFps(this.value)"><option>12</option><option selected>24</option><option>30</option></select></label>
+      </div>
+
+      <div class="col gap-4">
+        <div style="font-size:11px;color:#888">Active Principle for New Keys</div>
+        <div class="row gap-4" id="prinBtns"></div>
+        <div class="chk"><input type="checkbox" id="onionPrev" checked onchange="render()"><label for="onionPrev">🧅 Onion Prev</label></div>
+        <div class="chk"><input type="checkbox" id="onionNext" checked onchange="render()"><label for="onionNext">🧅 Onion Next</label></div>
+      </div>
+
+      <div class="col gap-4">
+        <div class="row gap-4">
+          <button onclick="prevFrame()" style="flex:1">⏮ Prev</button>
+          <button onclick="togglePlay()" id="playBtn" class="primary" style="flex:1">▶ Play</button>
+          <button onclick="nextFrame()" style="flex:1">Next ⏭</button>
+        </div>
+        <input type="range" id="scrubber" min="1" max="48" value="1" style="width:100%" oninput="scrub(this.value)">
+        <div class="row gap-4">
+          <span id="frameDisp" class="f1" style="font-family:monospace;text-align:center">Frame 1 / 48</span>
+          <button onclick="addKey()" class="primary" style="font-size:11px">+ Key at Frame</button>
+          <button onclick="clearKeys()" style="font-size:11px">Clear Keys</button>
+        </div>
+      </div>
+
+      <div class="col gap-4">
+        <button class="primary" onclick="exportPNGZip()" style="width:100%">📤 Export PNG Sequence (ZIP)</button>
+        <button onclick="exportProject()" style="width:100%">💾 Save Project (.json)</button>
+        <input type="file" id="projLoad" accept=".json" hidden onchange="loadProject(this.files[0])">
+        <button onclick="document.getElementById('projLoad').click()" style="width:100%">📂 Load Project</button>
+      </div>
+
+      <details open>
+        <summary style="font-size:11px;color:#888;cursor:pointer">🧠 Learned Corrections</summary>
+        <div id="memoryList" class="col gap-4" style="font-size:11px;max-height:120px;overflow:auto"></div>
+        <button onclick="clearMemory()" style="font-size:11px">Clear All</button>
+      </details>
+
+    </div>
+  </div>
+
+  <div class="panel split v f1" style="border-left:1px solid #222">
+    <div class="panel" style="flex:1;min-height:200px;border-radius:0;border-bottom:1px solid #222">
+      <div class="ph">
+        <span>🎥 Preview (tap canvas = set key at current frame)</span>
+        <select id="viewSel" class="inp-s" onchange="STATE.view=this.value"><option>3_4</option><option>front</option><option>side</option><option>back</option></select>
+      </div>
+      <div class="pb" style="display:flex;align-items:center;justify-content:center;padding:0">
+        <canvas id="cv" width="512" height="512"></canvas>
+      </div>
+    </div>
+
+    <div class="panel" style="min-height:220px;max-height:50%;border-radius:0">
+      <div class="ph"><span>📋 Dope Sheet (tap cell = goto frame, long press = edit)</span></div>
+      <div class="pb" id="dopeWrap">
+        <div id="ruler"></div>
+        <div id="dopeRows"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toasts"></div>
+<div id="modal" style="display:none;position:fixed;inset:0;z-index:10000;background:#000a;align-items:center;justify-content:center"><div class="panel" style="width:min(340px,92vw);padding:12px;gap:8px">
+<strong id="mTitle"></strong><select id="mPrin"></select><select id="mType"><option>key</option><option>extreme</option><option>breakdown</option><option>hold</option></select>
+<input id="mAct" placeholder="Action note"><input id="mWhy" placeholder="Reason for correction (optional)">
+<div class="row"><button class="primary f1" onclick="saveEdit()">Save</button><button onclick="deleteKey()">Delete</button><button onclick="closeModal()">Cancel</button></div></div></div>
+
+<script>
+// ===================================================================
+// STATE
+// ===================================================================
+const PRINCIPLES = [
+  {id:'sq',name:'Squash & Stretch',tag:'tag-s',kw:['squash','stretch','impact','land','bounce','flex','squish']},
+  {id:'ant',name:'Anticipation',tag:'tag-a',kw:['anticipat','prepar','wind.?up','crouch','gather','prep']},
+  {id:'fol',name:'Follow Through',tag:'tag-f',kw:['follow.?through','drag','overlap','settle','hair','cloth','tail','overshoot']},
+  {id:'arc',name:'Arcs',tag:'tag-r',kw:['arc','path','curve','trajector','swing','circular','parabola']},
+  {id:'tim',name:'Slow In/Out',tag:'tag-t',kw:['slow.?in','slow.?out','ease','cushion','accelerat','decelerat','spacing']},
+  {id:'sta',name:'Staging',tag:'tag-sta',kw:['stage','silhouette','pose','clear','readable','presentation']},
+  {id:'exa',name:'Exaggeration',tag:'tag-exa',kw:['exaggerat','push','caricatur','extreme','over.?act','amplify']},
+  {id:'sol',name:'Solid Drawing',tag:'tag-sol',kw:['solid','weight','volume','balance','anatomy','perspective','form']},
+  {id:'app',name:'Appeal',tag:'tag-app',kw:['appeal','charm','likeable','charisma','design','attract']},
+];
+
+const STATE = {
+  project: {name:'My Shot',frames:48,fps:24,timing:'2s'},
+  script: '',
+  xsheet: [],
+  rig: null,
+  layers: [],
+  currentFrame: 1,
+  playing: false,
+  activePrinciple: 'Anticipation',
+  onion: {prev:true,next:true},
+  view: '3_4',
+  pan: {x:0,y:0},
+  zoom: 1,
+  corrections: [],
+  playTimer: null,
+};
+
+const $ = (id)=>document.getElementById(String(id).replace(/^#/,''));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tagClass=p=>p?p.tag:'';
+const safeColor=c=>/^#[0-9a-f]{3,8}$/i.test(c)?c:'#888';
+const typeFor=n=>n==='Squash & Stretch'?'extreme':n==='Follow Through'?'breakdown':'key';
+const toast = (msg,type='i')=>{const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('toasts').append(t);setTimeout(()=>t.remove(),3000)};
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+
+// ===================================================================
+// INIT — runs immediately
+// ===================================================================
+function init(){
+  loadAll();
+  buildPrinBtns();
+  buildRuler();
+  renderDopeSheet();
+  render();
+  $('#scrubber').max = STATE.project.frames;
+  
+  const cv=$('cv');
+  let dragging=false,moved=0,lastX=0,lastY=0;
+  cv.addEventListener('pointerdown',e=>{ if(e.button!==0) return; dragging=true; moved=0; lastX=e.clientX; lastY=e.clientY; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove',e=>{ if(!dragging) return; const k=cv.width/cv.getBoundingClientRect().width; const dx=e.clientX-lastX, dy=e.clientY-lastY; moved+=Math.abs(dx)+Math.abs(dy); STATE.pan.x+=dx*k; STATE.pan.y+=dy*k; lastX=e.clientX; lastY=e.clientY; render(); });
+  cv.addEventListener('pointerup',()=>{ if(dragging && moved<5) addKey(); dragging=false; });
+  cv.addEventListener('pointercancel',()=>{ dragging=false; });
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); STATE.zoom=clamp(STATE.zoom*(e.deltaY>0?0.9:1.1),0.5,4); render(); },{passive:false});
+  document.addEventListener('keydown',e=>{
+    if(['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target.tagName)) return;
+    if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
+    else if(e.code==='ArrowLeft') prevFrame();
+    else if(e.code==='ArrowRight') nextFrame();
+    else if(e.code==='KeyK') addKey();
+    else if(e.code==='KeyZ'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); undo(); }
+  });
+  
+  toast('Ready — load script & character, then Generate','s');
+}
+document.addEventListener('DOMContentLoaded', init);
+
+// ===================================================================
+// PERSISTENCE
+// ===================================================================
+function loadAll(){
+  try{ const m=JSON.parse(localStorage.getItem('animMemory')||'[]'); if(Array.isArray(m)) STATE.corrections=m; }catch{}
+  try{ const p=JSON.parse(localStorage.getItem('animProject')||'{}');
+    if(p&&p.name){ STATE.project={name:p.name,frames:clamp(+p.frames||48,12,300),fps:[12,24,30].includes(+p.fps)?+p.fps:24,timing:p.timing||'2s'}; STATE.script=String(p.script||''); STATE.xsheet=Array.isArray(p.xsheet)?p.xsheet:[]; }
+  }catch{}
+  try{ const r=JSON.parse(localStorage.getItem('animRig')||'null'); if(r&&Array.isArray(r.bones)&&Array.isArray(r.layers)) setRig(r); }catch{}
+  if(!STATE.rig) setRig(makeRig([]));
+  syncInputs(); renderMemory();
+}
+function setRig(rig){
+  STATE.rig=rig; STATE.layers=rig.layers.map((l,i)=>({...l,visible:true,z:i}));
+  $('charInfo').textContent=`Rig: ${rig.bones.length} bones, ${STATE.layers.length} layers (${rig.characterName||'Default'})`;
+}
+function syncInputs(){
+  $('totFrames').value=STATE.project.frames; $('fpsSel').value=STATE.project.fps;
+  $('taScript').value=STATE.script; $('scrubber').max=STATE.project.frames;
+}
+function setFps(v){ STATE.project.fps=+v; saveAll(); if(STATE.playing){ stopPlay(); togglePlay(); } }
+function saveAll(){
+  try{
+    localStorage.setItem('animProject', JSON.stringify({name:STATE.project.name,frames:STATE.project.frames,fps:STATE.project.fps,timing:STATE.project.timing,script:STATE.script,xsheet:STATE.xsheet}));
+    localStorage.setItem('animMemory', JSON.stringify(STATE.corrections));
+    if(STATE.rig) localStorage.setItem('animRig', JSON.stringify(STATE.rig));
+  }catch(e){ toast('Could not save locally (storage full/blocked) — use Save Project','w'); }
+}
+function updateFrameCount(){
+  stopPlay(); STATE.project.frames = clamp(Math.round(+$('totFrames').value)||48,12,300); $('totFrames').value=STATE.project.frames; STATE.currentFrame=Math.min(STATE.currentFrame,STATE.project.frames);
+  $('#scrubber').max = STATE.project.frames;
+  buildRuler();
+  renderDopeSheet();
+  render();
+  saveAll();
+}
+
+// ===================================================================
+// FILE LOADING — REAL WORKING VERSIONS
+// ===================================================================
+function loadScriptFile(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    $('#taScript').value = e.target.result;
+    STATE.script = e.target.result;
+    toast(`Loaded ${file.name}`,'s');
+  };
+  reader.readAsText(file);
+}
+
+function loadCharFile(file){
+  if(!file) return;
+  if(!file.type.startsWith('image/')){ toast('Only PNG/JPG','e'); return; }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    STATE.charImg = img;
+    $('charName').textContent='✅ '+file.name; $('charDrop').classList.remove('on'); $('inChar').value='';
+    URL.revokeObjectURL(url);
+    buildRigFromImage(img);
+    toast('Character sheet loaded','s');
+  };
+  img.onerror = () => { toast('Failed to load image','e'); URL.revokeObjectURL(url); };
+  img.src = url;
+}
+function dropChar(e){ e.preventDefault(); e.stopPropagation(); $('#charDrop').classList.remove('on'); loadCharFile(e.dataTransfer.files[0]); }
+
+// ===================================================================
+// BUILD RIG FROM IMAGE (client-side, no server)
+// ===================================================================
+function makeRig(topColors){
+  return {
+    characterName: 'Custom',
+    style: 'custom',
+    bones: [
+      {id:'root',p:null,x:0,y:0,len:0,ang:0}, {id:'hips',p:'root',x:0,y:-10,len:0,ang:0},
+      {id:'spine',p:'hips',x:0,y:-35,len:35,ang:0}, {id:'chest',p:'spine',x:0,y:-30,len:30,ang:0},
+      {id:'neck',p:'chest',x:0,y:-20,len:20,ang:0}, {id:'head',p:'neck',x:0,y:-25,len:25,ang:0},
+      {id:'L_clav',p:'chest',x:-12,y:-5,len:12,ang:0}, {id:'L_upArm',p:'L_clav',x:-28,y:10,len:40,ang:0},
+      {id:'L_loArm',p:'L_upArm',x:-25,y:5,len:35,ang:0}, {id:'L_hand',p:'L_loArm',x:-10,y:0,len:15,ang:0},
+      {id:'R_clav',p:'chest',x:12,y:-5,len:12,ang:0}, {id:'R_upArm',p:'R_clav',x:28,y:10,len:40,ang:0},
+      {id:'R_loArm',p:'R_upArm',x:25,y:5,len:35,ang:0}, {id:'R_hand',p:'R_loArm',x:10,y:0,len:15,ang:0},
+      {id:'L_thigh',p:'hips',x:-10,y:15,len:40,ang:0}, {id:'L_shin',p:'L_thigh',x:0,y:40,len:40,ang:0},
+      {id:'L_foot',p:'L_shin',x:0,y:20,len:20,ang:0},
+      {id:'R_thigh',p:'hips',x:10,y:15,len:40,ang:0}, {id:'R_shin',p:'R_thigh',x:0,y:40,len:40,ang:0},
+      {id:'R_foot',p:'R_shin',x:0,y:20,len:20,ang:0},
+      {id:'hair_b',p:'head',x:0,y:-30,len:30,ang:0}, {id:'hair_t',p:'hair_b',x:5,y:-20,len:20,ang:0}
+    ],
+    layers: [
+      {id:'lyr_body',name:'Body',bones:['root','hips','spine','chest','neck','head','L_clav','L_upArm','L_loArm','L_hand','R_clav','R_upArm','R_loArm','R_hand','L_thigh','L_shin','L_foot','R_thigh','R_shin','R_foot'],color:topColors[0]||'#ff6b6b'},
+      {id:'lyr_hair',name:'Hair/FX',bones:['hair_b','hair_t'],color:topColors[1]||'#b88cff'}
+    ],
+    width: 300, height: 500,
+    palette: topColors
+  };
+}
+function buildRigFromImage(img){
+  const c=document.createElement('canvas'); c.width=256; c.height=256;
+  const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,256,256);
+  const data=ctx.getImageData(0,0,256,256).data;
+
+  const colors = {};
+  for(let i=0;i<data.length;i+=4){
+    const r=data[i],g=data[i+1],b=data[i+2],a=data[i+3];
+    if(a<128||(r>235&&g>235&&b>235)) continue;
+    const key = (r>>4)<<16 | (g>>4)<<8 | (b>>4);
+    colors[key] = (colors[key]||0)+1;
+  }
+  const topColors = Object.entries(colors).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k])=>{k=+k;const h=n=>((n&15)*17).toString(16).padStart(2,'0');return '#'+h(k>>8)+h(k>>4)+h(k);});
+
+  setRig(makeRig(topColors));
+  $('charInfo').textContent += ` — palette: ${topColors.slice(0,3).join(', ')}`;
+  buildRuler(); renderDopeSheet(); render(); saveAll();
+}
+
+// ===================================================================
+// SCRIPT → X-SHEET (heuristic, works offline)
+// ===================================================================
+function generateXSheet(){
+  STATE.script = $('#taScript').value;
+  if(!STATE.script.trim()){ toast('Write or load a script first','w'); return; }
+  STATE.xsheet = parseScriptToBeats(STATE.script); pushUndo();
+  applyCorrections();
+  buildRuler(); renderDopeSheet(); render(); saveAll();
+  toast(`Generated ${STATE.xsheet.length} beats`,`s`);
+}
+
+function parseScriptToBeats(text){
+  const dur=STATE.project.frames; let chunks=[];
+  const ALIAS={antic:'ant',squash:'sq',follow:'fol',arc:'arc',timing:'tim',ease:'tim',exag:'exa',stage:'sta',staging:'sta',solid:'sol',appeal:'app'};
+  const byTag=t=>t&&PRINCIPLES.find(p=>p.id===(ALIAS[t]||t)||(t.length>=3&&p.name.toLowerCase().startsWith(t)));
+  const findPrinciple=txt=>PRINCIPLES.find(p=>p.kw.some(k=>new RegExp('\\b'+k,'i').test(txt)))||null;
+  const re=/\[(\w+)\]/g; let last=0,tag=null,m;
+  const push=(t,s)=>{ s=s.trim(); if(s||t) chunks.push({tag:t,text:s}); };
+  while((m=re.exec(text))){ push(tag,text.slice(last,m.index)); tag=m[1].toLowerCase(); last=re.lastIndex; }
+  push(tag,text.slice(last));
+  if(!chunks.some(c=>c.tag)) chunks=text.split(/[\n\r.;,]+/).filter(s=>s.trim()).map(s=>({tag:null,text:s.trim()}));
+  const n=chunks.length, beats=[];
+  chunks.forEach((c,i)=>{
+    const p=byTag(c.tag)||findPrinciple(c.text);
+    const principle=p?p.name:(i===0?'Solid Drawing':'Slow In/Out');
+    const type=i===0?'key':(p?typeFor(p.name):'key');
+    beats.push({frame:1+Math.round(i*(dur-1)/n),action:(c.text||c.tag||'Beat').slice(0,40),principle,type,timing:type==='key'?'Hold':'Auto',acting:i===0?'Establish':'Auto',view:'3_4'});
+  });
+  if(!beats.some(b=>b.frame===dur)) beats.push({frame:dur,action:'Final settle',principle:'Slow In/Out',type:'key',timing:'Hold',acting:'Done',view:'3_4'});
+  const seen=new Set(); return beats.filter(b=>!seen.has(b.frame)&&seen.add(b.frame));
+}
+
+function applyCorrections(){
+  STATE.corrections.forEach(c=>{
+    const beat = STATE.xsheet.find(b=>b.frame===c.frame);
+    if(beat && c.rule){ beat.principle = c.rule.principle || beat.principle; beat.timing = c.rule.timing || beat.timing; }
+  });
+}
+
+// ===================================================================
+// RENDERING ENGINE
+// ===================================================================
+function render(){
+  STATE.onion.prev=$('onionPrev').checked; STATE.onion.next=$('onionNext').checked;
+  drawFrame($('cv').getContext('2d'),STATE.currentFrame,true);
+  updateFrameUI();
+}
+function drawFrame(ctx,frame,guides){
+  const w=512,h=512, cx=w/2+(guides?STATE.pan.x:0), cy=h*0.75+(guides?STATE.pan.y:0), scale=guides?STATE.zoom:1;
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.fillStyle='#030305'; ctx.fillRect(0,0,w,h);
+  if(!guides){ drawRig(ctx,cx,cy,scale,computePose(frame),'#00e5a0',1); return; }
+  ctx.strokeStyle='#222'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(w,cy); ctx.stroke();
+  if(STATE.charImg){ const ih=300*scale, iw=ih*STATE.charImg.width/STATE.charImg.height; ctx.globalAlpha=.18; ctx.drawImage(STATE.charImg,cx-iw/2,cy-ih,iw,ih); ctx.globalAlpha=1; }
+  if(STATE.onion.prev&&frame>1) drawRig(ctx,cx,cy,scale,computePose(frame-1),'#6bff9a',0.3);
+  if(STATE.onion.next&&frame<STATE.project.frames) drawRig(ctx,cx,cy,scale,computePose(frame+1),'#ff6b6b',0.3);
+  drawRig(ctx,cx,cy,scale,computePose(frame),'#00e5a0',1);
+}
+function updateFrameUI(){
+  $('frameDisp').textContent=`Frame ${STATE.currentFrame} / ${STATE.project.frames}`;
+  $('scrubber').value=STATE.currentFrame;
+  document.querySelectorAll('.cell.act').forEach(c=>c.classList.remove('act'));
+  document.querySelectorAll(`.cell[data-frame="${STATE.currentFrame}"]`).forEach(c=>c.classList.add('act'));
+  const wrap=$('dopeWrap'), x=160+(STATE.currentFrame-1)*48;
+  if(x<wrap.scrollLeft+160||x>wrap.scrollLeft+wrap.clientWidth-48) wrap.scrollLeft=Math.max(0,x-200);
+  document.querySelectorAll('.frame-tag').forEach(t=>t.remove());
+  const beat=STATE.xsheet.find(b=>b.frame===STATE.currentFrame);
+  if(beat&&!STATE.playing){
+    const tag=document.createElement('div'); tag.className='frame-tag';
+    tag.style.cssText='position:fixed;top:80px;right:16px;z-index:100;background:#111;border:1px solid #222;padding:8px 12px;border-radius:6px;font-size:11px;max-width:200px';
+    tag.innerHTML=`<strong>Frame ${+beat.frame}</strong><br><span class="tag ${tagClass(PRINCIPLES.find(p=>p.name===beat.principle))}">${esc(beat.principle)}</span> ${esc(beat.type)}<br>${esc(beat.action)}`;
+    document.body.appendChild(tag); setTimeout(()=>tag.remove(),2000);
+  }
+}
+
+function computePose(frame){
+  const base=basePose();
+  const keys=STATE.xsheet.filter(b=>b.type!=='hold').sort((a,b)=>a.frame-b.frame);
+  if(!keys.length) return base;
+  let pk=keys[0], nk=keys[keys.length-1];
+  for(const k of keys){ if(k.frame<=frame) pk=k; if(k.frame>=frame){ nk=k; break; } }
+  if(STATE.xsheet.some(b=>b.type==='hold'&&b.frame>pk.frame&&b.frame<=frame)) nk=pk;
+  let t=0; if(nk.frame!==pk.frame) t=clamp((frame-pk.frame)/(nk.frame-pk.frame),0,1);
+  if(pk.principle==='Slow In/Out' || nk.principle==='Slow In/Out') t=easeInOut(t);
+  else if(pk.principle==='Anticipation') t=easeOut(t);
+  else if(nk.principle==='Squash & Stretch') t=easeIn(t);
+  return interpolatePose(base, getPrincipleOffset(pk), getPrincipleOffset(nk), t);
+}
+
+function basePose(){
+  return STATE.rig.bones.reduce((o,b)=>{o[b.id]={x:b.x,y:b.y,ang:0,scaleX:1,scaleY:1};return o},{});
+}
+const easeIn = t=>t*t; const easeOut = t=>1-(1-t)*(1-t); const easeInOut = t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+
+function getPrincipleOffset(beat){
+  const o={};
+  if(!beat) return o;
+  const p=beat.principle;
+  if(p==='Squash & Stretch'){ o.spine={scaleY:0.7,scaleX:1.3}; o.chest={scaleY:0.8}; o.head={y:-10}; o.L_thigh={ang:0.3}; o.R_thigh={ang:-0.3}; o.L_shin={ang:-0.5}; o.R_shin={ang:0.5}; }
+  else if(p==='Anticipation'){ o.spine={ang:-0.4}; o.chest={ang:-0.3}; o.L_upArm={ang:1.2}; o.R_upArm={ang:-1.2}; o.hips={y:15}; }
+  else if(p==='Follow Through'){ o.hair_b={ang:0.5}; o.hair_t={ang:0.8}; o.L_loArm={ang:-0.3}; o.R_loArm={ang:0.3}; }
+  else if(p==='Exaggeration'){ o.head={y:-15,scaleX:1.2,scaleY:0.8}; }
+  return o;
+}
+
+function interpolatePose(base, off1, off2, t){
+  const res={};
+  for(const id in base){
+    const b=base[id], o1=off1[id]||{}, o2=off2[id]||{};
+    res[id]={
+      x:b.x+((o1.x||0)*(1-t)+(o2.x||0)*t),
+      y:b.y+((o1.y||0)*(1-t)+(o2.y||0)*t),
+      ang:b.ang+((o1.ang||0)*(1-t)+(o2.ang||0)*t),
+      scaleX:b.scaleX*lerp(o1.scaleX||1,o2.scaleX||1,t),
+      scaleY:b.scaleY*lerp(o1.scaleY||1,o2.scaleY||1,t)
+    };
+  }
+  return res;
+}
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+function drawRig(ctx,cx,cy,scale,pose,color,alpha){
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=3*scale; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.globalAlpha=alpha;
+  const bones=STATE.rig.bones, bm={};
+  for(const b of bones){
+    const parent=bm[b.p]||{x:cx, y:cy, ang:0, sX:1, sY:1};
+    const p=pose[b.id]||{x:0,y:0,ang:0,scaleX:1,scaleY:1};
+    bm[b.id]={x:parent.x+(p.x*Math.cos(parent.ang)-p.y*Math.sin(parent.ang))*parent.sX*scale,
+              y:parent.y+(p.x*Math.sin(parent.ang)+p.y*Math.cos(parent.ang))*parent.sY*scale,
+              ang:parent.ang+p.ang, sX:parent.sX*p.scaleX, sY:parent.sY*p.scaleY};
+  }
+  const byId=Object.fromEntries(bones.map(b=>[b.id,b])), vis=new Set();
+  ctx.beginPath();
+  for(const l of STATE.layers){ if(!l.visible) continue;
+    for(const id of l.bones){ const b=byId[id]; if(!b||!bm[id]) continue; vis.add(id);
+      if(b.p&&bm[b.p]){ ctx.moveTo(bm[b.p].x,bm[b.p].y); ctx.lineTo(bm[id].x,bm[id].y); } } }
+  ctx.stroke();
+  vis.forEach(id=>{ ctx.beginPath(); ctx.arc(bm[id].x,bm[id].y,4*scale,0,Math.PI*2); ctx.fill(); });
+  ctx.globalAlpha=1;
+}
+
+function drawPlaceholder(ctx,cx,cy){
+  ctx.fillStyle='#444'; ctx.font='16px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('📄 Load Script → 🎬 Generate',cx,cy-20);
+  ctx.fillText('🖼️ Load Character → 🎨 Animate',cx,cy+10);
+}
+
+// ===================================================================
+// DOPE SHEET — FULLY INTERACTIVE
+// ===================================================================
+function buildRuler(){
+  const r=$('ruler'); r.innerHTML='';
+  const cw=48, off=160, tot=STATE.project.frames;
+  for(let f=1;f<=tot;f++){
+    const mk=document.createElement('div');
+    mk.style.cssText=`position:absolute;left:${off+(f-1)*cw}px;top:0;bottom:0;width:1px;background:${f%8===0?'#00e5a0':'#222'}`;
+    if(f%8===0||f===1){ const lb=document.createElement('div'); lb.style.cssText='position:absolute;bottom:0;left:3px;font-size:9px;color:#888;font-family:monospace'; lb.textContent=f; mk.appendChild(lb); }
+    r.appendChild(mk);
+  }
+  r.style.width=(off+tot*cw)+'px';
+}
+
+function renderDopeSheet(){
+  const wrap=$('dopeRows'); wrap.innerHTML='';
+  const cls={key:'key',breakdown:'bd',extreme:'ex',hold:'hd'};
+  STATE.layers.forEach((layer,li)=>{
+    const row=document.createElement('div');
+    row.style.cssText=`display:flex;height:36px;border-bottom:1px solid #222;align-items:center;min-width:${160+STATE.project.frames*48}px`;
+    row.innerHTML=`<div class="lblcol" style="width:160px;height:100%;padding:0 8px;border-right:1px solid #222;display:flex;align-items:center;gap:8px;font-size:12px;color:#888">
+      <input type="checkbox" style="width:16px;height:16px;padding:0" ${layer.visible?'checked':''} onchange="toggleLayer(${li},this.checked)">
+      <span>${esc(layer.name)}</span><span style="width:12px;height:12px;border-radius:2px;background:${safeColor(layer.color)};border:1px solid #222"></span></div>
+      <div style="display:flex;flex-wrap:nowrap;height:100%"></div>`;
+    const cells=row.lastElementChild;
+    for(let f=1;f<=STATE.project.frames;f++){
+      const cell=document.createElement('div'); cell.className='cell'; cell.style.width='48px'; cell.style.flex='none'; cell.dataset.frame=f;
+      const beat=STATE.xsheet.find(b=>b.frame===f);
+      if(beat){
+        if(cls[beat.type]) cell.classList.add(cls[beat.type]);
+        cell.title=`${beat.principle} — ${beat.action}`;
+        const tg=document.createElement('span'); tg.className='tag '+tagClass(PRINCIPLES.find(p=>p.name===beat.principle)); tg.textContent=String(beat.type||'k').charAt(0).toUpperCase(); cell.appendChild(tg);
+      }
+      let pressTimer, long=false;
+      cell.addEventListener('click',()=>{ if(long){ long=false; return; } setFrame(f); });
+      cell.addEventListener('pointerdown',()=>{ long=false; pressTimer=setTimeout(()=>{ long=true; editKey(f); },450); });
+      cell.addEventListener('pointerup',()=>clearTimeout(pressTimer));
+      cell.addEventListener('pointerleave',()=>clearTimeout(pressTimer));
+      cells.appendChild(cell);
+    }
+    wrap.appendChild(row);
+  });
+  updateFrameUI();
+}
+
+function toggleLayer(i,vis){ STATE.layers[i].visible=vis; render(); saveAll(); }
+
+let undoStack=[], editing=null, clearArmed=0, memArmed=0;
+function pushUndo(){ undoStack.push(JSON.stringify(STATE.xsheet)); if(undoStack.length>50) undoStack.shift(); }
+function undo(){ if(!undoStack.length){ toast('Nothing to undo','w'); return; } STATE.xsheet=JSON.parse(undoStack.pop()); refreshAll(); toast('Undone','i'); }
+function refreshAll(){ buildRuler(); renderDopeSheet(); render(); saveAll(); }
+function setFrame(f){ STATE.currentFrame=clamp(Math.round(+f)||1,1,STATE.project.frames); render(); }
+function prevFrame(){ setFrame(STATE.currentFrame-1); }
+function nextFrame(){ setFrame(STATE.currentFrame+1); }
+function scrub(v){ setFrame(v); }
+function togglePlay(){
+  if(STATE.playing){ stopPlay(); return; }
+  STATE.playing=true; $('playBtn').textContent='⏸ Pause';
+  STATE.playTimer=setInterval(()=>setFrame(STATE.currentFrame>=STATE.project.frames?1:STATE.currentFrame+1),1000/STATE.project.fps);
+}
+function stopPlay(){ clearInterval(STATE.playTimer); STATE.playing=false; $('playBtn').textContent='▶ Play'; render(); }
+function buildPrinBtns(){
+  const w=$('prinBtns'); w.innerHTML='';
+  PRINCIPLES.forEach(p=>{ const b=document.createElement('button'); b.className='princ-btn'+(p.name===STATE.activePrinciple?' active':''); b.textContent=p.name; b.onclick=()=>{ STATE.activePrinciple=p.name; buildPrinBtns(); }; w.appendChild(b); });
+}
+function addKey(){
+  pushUndo(); const f=STATE.currentFrame, p=STATE.activePrinciple, type=typeFor(p);
+  const ex=STATE.xsheet.find(b=>b.frame===f);
+  if(ex){ ex.principle=p; ex.type=type; }
+  else{ STATE.xsheet.push({frame:f,action:'Manual key',principle:p,type,timing:'Auto',acting:'Auto',view:STATE.view}); STATE.xsheet.sort((a,b)=>a.frame-b.frame); }
+  refreshAll();
+}
+function clearKeys(){
+  if(Date.now()-clearArmed>3000){ clearArmed=Date.now(); toast('Press Clear Keys again within 3s to confirm (Ctrl+Z undoes)','w'); return; }
+  clearArmed=0; pushUndo(); STATE.xsheet=[]; refreshAll();
+}
+function editKey(frame){
+  const beat=STATE.xsheet.find(b=>b.frame===frame);
+  if(!beat){ toast('No key here — use + Key at Frame','w'); return; }
+  editing=frame; $('mTitle').textContent='Edit frame '+frame;
+  $('mPrin').innerHTML=PRINCIPLES.map(p=>`<option>${esc(p.name)}</option>`).join('');
+  $('mPrin').value=beat.principle; $('mType').value=beat.type; $('mAct').value=beat.action; $('mWhy').value='';
+  $('modal').style.display='flex';
+}
+function closeModal(){ $('modal').style.display='none'; editing=null; }
+function saveEdit(){
+  const beat=STATE.xsheet.find(b=>b.frame===editing); if(!beat) return closeModal();
+  pushUndo(); const before={principle:beat.principle,type:beat.type,action:beat.action};
+  beat.principle=$('mPrin').value; beat.type=$('mType').value; beat.action=$('mAct').value;
+  const after={principle:beat.principle,type:beat.type,action:beat.action};
+  if(before.principle!==after.principle||before.type!==after.type){
+    STATE.corrections.push({id:Date.now(),frame:editing,time:new Date().toISOString(),before,after,reason:$('mWhy').value,rule:{principle:after.principle}});
+    renderMemory();
+  }
+  closeModal(); refreshAll();
+}
+function deleteKey(){ pushUndo(); STATE.xsheet=STATE.xsheet.filter(b=>b.frame!==editing); closeModal(); refreshAll(); }
+function renderMemory(){
+  const el=$('memoryList');
+  el.innerHTML=STATE.corrections.length?STATE.corrections.map(c=>`<div>f${+c.frame}: ${esc(c.before?.principle)} → ${esc(c.after?.principle)}${c.reason?' — '+esc(c.reason):''}</div>`).join(''):'<div style="color:#888">None yet</div>';
+}
+function clearMemory(){
+  if(Date.now()-memArmed>3000){ memArmed=Date.now(); toast('Press Clear All again to confirm','w'); return; }
+  memArmed=0; STATE.corrections=[]; renderMemory(); saveAll();
+}
+// ---- export ----
+function download(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=-1;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return (c^-1)>>>0}})();
+function makeZip(files){
+  const enc=new TextEncoder(), parts=[], cd=[]; let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name), crc=CRC(f.data), sz=f.data.length;
+    const lh=new DataView(new ArrayBuffer(30)); lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(12,0x21,true);
+    lh.setUint32(14,crc,true); lh.setUint32(18,sz,true); lh.setUint32(22,sz,true); lh.setUint16(26,nm.length,true);
+    parts.push(lh,nm,f.data);
+    const ch=new DataView(new ArrayBuffer(46)); ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(14,0x21,true);
+    ch.setUint32(16,crc,true); ch.setUint32(20,sz,true); ch.setUint32(24,sz,true); ch.setUint16(28,nm.length,true); ch.setUint32(42,off,true);
+    cd.push(ch,nm); off+=30+nm.length+sz;
+  }
+  const cdSize=cd.reduce((s,p)=>s+(p.byteLength),0);
+  const end=new DataView(new ArrayBuffer(22)); end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true); end.setUint32(12,cdSize,true); end.setUint32(16,off,true);
+  return [...parts,...cd,end];
+}
+async function exportPNGZip(){
+  stopPlay(); toast('Rendering frames…','i');
+  const c=document.createElement('canvas'); c.width=c.height=512; const ctx=c.getContext('2d'), files=[];
+  for(let f=1;f<=STATE.project.frames;f++){
+    drawFrame(ctx,f,false);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    files.push({name:`frame_${String(f).padStart(4,'0')}.png`,data:new Uint8Array(await blob.arrayBuffer())});
+  }
+  download(new Blob(makeZip(files),{type:'application/zip'}),'frames_png.zip'); render(); toast(`Exported ${files.length} frames`,'s');
+}
+function exportProject(){
+  const d={version:1,project:STATE.project,script:STATE.script,xsheet:STATE.xsheet,rig:STATE.rig,corrections:STATE.corrections};
+  download(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}),'animation_project.json'); toast('Project saved','s');
+}
+function loadProject(file){
+  if(!file) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(!d||!d.project||!Array.isArray(d.xsheet)) throw 0;
+      stopPlay();
+      STATE.project={...STATE.project,...d.project};
+      STATE.project.frames=clamp(+STATE.project.frames||48,12,300);
+      STATE.project.fps=[12,24,30].includes(+STATE.project.fps)?+STATE.project.fps:24;
+      STATE.script=String(d.script||'');
+      const types=['key','extreme','breakdown','hold'];
+      STATE.xsheet=d.xsheet.filter(b=>b&&Number.isFinite(+b.frame)).map(b=>({action:'',principle:'Solid Drawing',timing:'Auto',acting:'Auto',view:'3_4',...b,frame:+b.frame,type:types.includes(b.type)?b.type:'key'}));
+      setRig(d.rig&&Array.isArray(d.rig.bones)&&Array.isArray(d.rig.layers)?d.rig:makeRig([]));
+      STATE.corrections=Array.isArray(d.corrections)?d.corrections:[];
+      STATE.currentFrame=1; undoStack=[]; syncInputs(); renderMemory(); refreshAll(); toast('Project loaded','s');
+    }catch{ toast('Invalid project file','e'); }
+    $('projLoad').value='';
+  };
+  r.readAsText(file);
+}
+
+</script>
+</body>
+</html>
